@@ -2,6 +2,7 @@
 {% block titulo %}{{ titulo }}{% endblock %}
 {% block contenido %}
     <h1>{{ titulo }}</h1>
+    <a href="{% url "pedidos:nuevo_pedido" %}">Nuevo Pedido</a>
     <ul>
         {% for pedido in pedidos %}
             <li>Cliente: {{ pedido.cliente }}, Pieza: {{ pedido.pieza }} - Material: {{ pedido.material }} - Cantidad: {{ pedido.cantidad }} und - Fecha: {{ pedido.fecha }}</li>

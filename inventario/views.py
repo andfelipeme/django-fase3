@@ -1,5 +1,6 @@
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 
+from .forms import MaterialForm
 from .models import Material
 
 
@@ -14,3 +15,16 @@ def materiales(request):
     contexto = {"titulo": "Materiales del taller", "materiales": lista}
 
     return render(request, "inventario/materiales.html", contexto)
+
+
+def nuevo_material(request):
+    if request.method == "POST":
+        form = MaterialForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect("inventario:materiales")
+    else:
+        form = MaterialForm()
+    contexto = {"titulo": "Nuevo material", "form": form}
+
+    return render(request, "inventario/material_form.html", contexto)

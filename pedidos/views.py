@@ -1,5 +1,6 @@
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 
+from .forms import PedidoForm
 from .models import Pedido
 
 
@@ -8,3 +9,15 @@ def inicio(request):
     contexto = {"titulo": "Pedidos del taller", "pedidos": lista}
 
     return render(request, "pedidos/inicio.html", contexto)
+
+
+def nuevo_pedido(request):
+    if request.method == "POST":
+        form = PedidoForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect("pedidos:inicio")
+    else:
+        form = PedidoForm()
+    contexto = {"titulo": "Crear Pedido", "form": form}
+    return render(request, "pedidos/pedido_form.html", contexto)
