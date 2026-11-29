@@ -19,5 +19,5 @@ def nuevo_pedido(request):
             return redirect("pedidos:inicio")
     else:
         form = PedidoForm()
-    contexto = {"titulo": "Crear Pedido", "form": form}
+    contexto = {"titulo": "Nuevo pedido", "form": form}
     return render(request, "pedidos/pedido_form.html", contexto)
