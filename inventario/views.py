@@ -1,4 +1,4 @@
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import MaterialForm
 from .models import Material
@@ -28,3 +28,30 @@ def nuevo_material(request):
     contexto = {"titulo": "Nuevo material", "form": form}
 
     return render(request, "inventario/material_form.html", contexto)
+
+
+def editar_material(request, pk):
+    material = get_object_or_404(Material, pk=pk)
+    if request.method == "POST":
+        form = MaterialForm(request.POST, instance=material)
+        if form.is_valid():
+            form.save()
+            return redirect("inventario:materiales")
+    else:
+        form = MaterialForm(instance=material)
+
+    contexto = {"titulo": "Editar material", "form": form}
+
+    return render(request, "inventario/material_form.html", contexto)
+
+
+def borrar_material(request, pk):
+    material = get_object_or_404(Material, pk=pk)
+    en_uso = material.pedido_set.exists()
+    if request.method == "POST" and not en_uso:
+        material.delete()
+        return redirect("inventario:materiales")
+
+    contexto = {"titulo": "Borrar Material", "material": material, "en_uso": en_uso}
+
+    return render(request, "inventario/material_confirmar_borrar.html", contexto)

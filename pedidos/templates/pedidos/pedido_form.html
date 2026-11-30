@@ -3,7 +3,7 @@
 {% block titulo %}{{ titulo }}{% endblock titulo %}
 
 {% block contenido %}
-    <h1>{{ titulo }}</h1>
+    <h1>{{ titulo }}: {{ pedido }}</h1>
     <form method="post">
         {% csrf_token %}
         {{ form }}

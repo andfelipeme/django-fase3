@@ -6,6 +6,8 @@
     <ul>
         {% for pedido in pedidos %}
             <li>Cliente: {{ pedido.cliente }}, Pieza: {{ pedido.pieza }} - Material: {{ pedido.material }} - Cantidad: {{ pedido.cantidad }} und - Fecha: {{ pedido.fecha }}</li>
+            <a href="{% url 'pedidos:editar_pedido' pedido.pk %}">Editar</a>
+            <a href="{% url 'pedidos:borrar_pedido' pedido.pk %}">Borrar</a>
         {% empty %}
             <li>No hay pedidos pendientes.</li>
         {% endfor %}
