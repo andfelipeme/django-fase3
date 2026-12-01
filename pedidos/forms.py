@@ -14,9 +14,10 @@ class PedidoForm(forms.ModelForm):
         return cliente.title()
 
     def clean_pieza(self):
-        pieza = self.cleaned_data["pieza"]
-        if pieza.lower().endswith((".stl", ".3mf")):
-            return pieza.lower()
+        pieza = self.cleaned_data["pieza"].lower()
+        if not pieza.endswith((".stl", ".3mf")):
+            raise ValidationError("La pieza debe ser un archivo .stl o .3mf.")
+        return pieza
 
     def clean_cantidad(self):
         cantidad = self.cleaned_data["cantidad"]

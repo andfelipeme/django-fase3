@@ -32,7 +32,7 @@ def editar_pedido(request, pk):
         form = PedidoForm(request.POST, instance=pedido)
         if form.is_valid():
             pedido = form.save()
-            messages.success(request, f"Pedido {pedido} editado.")
+            messages.success(request, f"Pedido {pedido} actualizado.")
             return redirect("pedidos:inicio")
     else:
         form = PedidoForm(instance=pedido)
@@ -44,7 +44,7 @@ def editar_pedido(request, pk):
 def borrar_pedido(request, pk):
     pedido = get_object_or_404(Pedido, pk=pk)
     if request.method == "POST":
-        pedido = pedido.delete()
+        pedido.delete()
         messages.success(request, f"Pedido {pedido} borrado.")
         return redirect("pedidos:inicio")
     contexto = {"titulo": "Borrar pedido", "pedido": pedido}

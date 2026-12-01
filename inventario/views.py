@@ -52,7 +52,7 @@ def borrar_material(request, pk):
     material = get_object_or_404(Material, pk=pk)
     en_uso = material.pedido_set.exists()
     if request.method == "POST" and not en_uso:
-        material = material.delete()
+        material.delete()
         messages.success(request, f"Material {material} borrado.")
         return redirect("inventario:materiales")
 
