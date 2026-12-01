@@ -11,6 +11,13 @@
         <a href="{% url 'inventario:materiales' %}">Materiales</a>
         <a href="{% url 'pedidos:inicio' %}">Pedidos</a>
     </nav>
+    {% if messages %}
+        <ul>
+            {% for message in messages %}
+                <li>{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
     <main>
         {% block contenido %}{% endblock %}
     </main>

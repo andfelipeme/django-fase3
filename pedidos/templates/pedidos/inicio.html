@@ -2,12 +2,14 @@
 {% block titulo %}{{ titulo }}{% endblock %}
 {% block contenido %}
     <h1>{{ titulo }}</h1>
-    <a href="{% url "pedidos:nuevo_pedido" %}">Nuevo pedido</a>
+    <a href="{% url 'pedidos:nuevo_pedido' %}">Nuevo pedido</a>
     <ul>
         {% for pedido in pedidos %}
-            <li>Cliente: {{ pedido.cliente }}, Pieza: {{ pedido.pieza }} - Material: {{ pedido.material }} - Cantidad: {{ pedido.cantidad }} und - Fecha: {{ pedido.fecha }}</li>
-            <a href="{% url 'pedidos:editar_pedido' pedido.pk %}">Editar</a>
-            <a href="{% url 'pedidos:borrar_pedido' pedido.pk %}">Borrar</a>
+            <li>Cliente: {{ pedido.cliente }}, Pieza: {{ pedido.pieza }} - Material: {{ pedido.material }} - Cantidad: {{ pedido.cantidad }} und - Fecha: {{ pedido.fecha }}
+                <a href="{% url 'pedidos:editar_pedido' pedido.pk %}">Editar</a>
+                <a href="{% url 'pedidos:borrar_pedido' pedido.pk %}">Borrar</a>
+            </li>
+            
         {% empty %}
             <li>No hay pedidos pendientes.</li>
         {% endfor %}

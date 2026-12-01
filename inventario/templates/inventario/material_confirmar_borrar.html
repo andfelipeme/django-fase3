@@ -5,9 +5,9 @@
 {% block contenido %}
     <h1>{{ titulo }}</h1>
     {% if en_uso %}
-        <p>No se puede borrar {{ material }}. Pedidos que lo usar: {{ material.cantidad_pedidos }}.</p>
+        <p>No se puede borrar {{ material }}. Pedidos que lo usan: {{ material.cantidad_pedidos }}.</p>
     {% else %}
-        <p>¿Seguro que quieres borrar {{ material }}</p>
+        <p>¿Seguro que quieres borrar?{{ material }}</p>
         <form method="post">
             {% csrf_token %}
             <button type="submit">Sí, borrar</button>

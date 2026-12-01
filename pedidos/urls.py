@@ -6,6 +6,6 @@ app_name = "pedidos"
 urlpatterns = [
     path("", views.inicio, name="inicio"),
     path("nuevo/", views.nuevo_pedido, name="nuevo_pedido"),
-    path("pedidos/<pk>/editar", views.editar_pedido, name="editar_pedido"),
-    path("pedidos/<pk>/borrar", views.borrar_pedido, name="borrar_pedido"),
+    path("<int:pk>/editar/", views.editar_pedido, name="editar_pedido"),
+    path("<int:pk>/borrar/", views.borrar_pedido, name="borrar_pedido"),
 ]

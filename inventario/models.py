@@ -8,6 +8,13 @@ class Material(models.Model):
 
     class Meta:
         verbose_name_plural = "materiales"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["nombre", "color"],
+                name="material_unico",
+                violation_error_message="Ya existe un material con ese nombre y color.",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.nombre} {self.color}"
