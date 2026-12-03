@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.generic import ListView
+from django.urls import reverse_lazy
+from django.views.generic import CreateView, ListView, UpdateView
 
 from .forms import PedidoForm
 from .models import Pedido
@@ -14,33 +15,18 @@ class PedidoListView(ListView):
     extra_context = {"titulo": "Pedidos del taller"}
 
 
-def nuevo_pedido(request):
-    if request.method == "POST":
-        form = PedidoForm(request.POST)
-        if form.is_valid():
-            pedido = form.save()
-            messages.success(request, f"Pedido {pedido} creado.")
-            return redirect("pedidos:inicio")
-    else:
-        form = PedidoForm()
-    contexto = {"titulo": "Nuevo pedido", "form": form}
-
-    return render(request, "pedidos/pedido_form.html", contexto)
+class PedidoCreateView(CreateView):
+    model = Pedido
+    form_class = PedidoForm
+    success_url = reverse_lazy("pedidos:inicio")
+    extra_context = {"titulo": "Nuevo pedido"}
 
 
-def editar_pedido(request, pk):
-    pedido = get_object_or_404(Pedido, pk=pk)
-    if request.method == "POST":
-        form = PedidoForm(request.POST, instance=pedido)
-        if form.is_valid():
-            pedido = form.save()
-            messages.success(request, f"Pedido {pedido} actualizado.")
-            return redirect("pedidos:inicio")
-    else:
-        form = PedidoForm(instance=pedido)
-    contexto = {"titulo": f"Editar pedido: {pedido}", "form": form}
-
-    return render(request, "pedidos/pedido_form.html", contexto)
+class PedidoUpdateView(UpdateView):
+    model = Pedido
+    form_class = PedidoForm
+    success_url = reverse_lazy("pedidos:inicio")
+    extra_context = {"titulo": "Editar pedido"}
 
 
 def borrar_pedido(request, pk):

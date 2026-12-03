@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.generic import ListView
+from django.urls import reverse_lazy
+from django.views.generic import CreateView, ListView, UpdateView
 
 from .forms import MaterialForm
 from .models import Material
@@ -20,34 +21,18 @@ class MaterialListView(ListView):
     extra_context = {"titulo": "Materiales del taller"}
 
 
-def nuevo_material(request):
-    if request.method == "POST":
-        form = MaterialForm(request.POST)
-        if form.is_valid():
-            material = form.save()
-            messages.success(request, f"Material {material} creado.")
-            return redirect("inventario:materiales")
-    else:
-        form = MaterialForm()
-    contexto = {"titulo": "Nuevo material", "form": form}
-
-    return render(request, "inventario/material_form.html", contexto)
+class MaterialCreateView(CreateView):
+    model = Material
+    form_class = MaterialForm
+    success_url = reverse_lazy("inventario:materiales")
+    extra_context = {"titulo": "Nuevo material"}
 
 
-def editar_material(request, pk):
-    material = get_object_or_404(Material, pk=pk)
-    if request.method == "POST":
-        form = MaterialForm(request.POST, instance=material)
-        if form.is_valid():
-            material = form.save()
-            messages.success(request, f"Material {material} actualizado.")
-            return redirect("inventario:materiales")
-    else:
-        form = MaterialForm(instance=material)
-
-    contexto = {"titulo": "Editar material", "form": form}
-
-    return render(request, "inventario/material_form.html", contexto)
+class MaterialUpdateView(UpdateView):
+    model = Material
+    form_class = MaterialForm
+    success_url = reverse_lazy("inventario:materiales")
+    extra_context = {"titulo": "Editar material"}
 
 
 def borrar_material(request, pk):
