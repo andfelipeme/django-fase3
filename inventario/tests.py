@@ -1,6 +1,8 @@
 import pytest
 from django.db import IntegrityError
 from django.db.models import ProtectedError
+from django.urls import resolve
+from django.views.generic import ListView
 from pytest_django.asserts import assertContains, assertNotContains
 
 from .forms import MaterialForm
@@ -200,3 +202,16 @@ def test_admin_busca_materiales(admin_client, pla_blanco, petg_gris):
     response = admin_client.get("/admin/inventario/material/?q=PLA")
     assertContains(response, "Blanco")
     assertNotContains(response, "Gris")
+
+
+# --- Clase 6: la lista es una ListView ------------------------------------------
+
+
+def test_lista_tiene_su_titulo(client):
+    assertContains(client.get("/inventario/materiales/"), "Materiales del taller")
+
+
+def test_lista_es_una_listview():
+    vista = getattr(resolve("/inventario/materiales/").func, "view_class", None)
+    mensaje = "La lista de materiales todavía es una vista de función"
+    assert vista is not None and issubclass(vista, ListView), mensaje

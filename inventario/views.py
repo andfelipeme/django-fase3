@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.generic import ListView
 
 from .forms import MaterialForm
 from .models import Material
@@ -11,11 +12,12 @@ def inicio(request):
     return render(request, "inventario/inicio.html", contexto)
 
 
-def materiales(request):
-    lista = Material.objects.order_by("nombre", "color")
-    contexto = {"titulo": "Materiales del taller", "materiales": lista}
-
-    return render(request, "inventario/materiales.html", contexto)
+class MaterialListView(ListView):
+    model = Material
+    ordering = ["nombre", "color"]
+    template_name = "inventario/materiales.html"
+    context_object_name = "materiales"
+    extra_context = {"titulo": "Materiales del taller"}
 
 
 def nuevo_material(request):

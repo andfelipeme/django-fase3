@@ -1,15 +1,17 @@
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.generic import ListView
 
 from .forms import PedidoForm
 from .models import Pedido
 
 
-def inicio(request):
-    lista = Pedido.objects.order_by("-fecha")
-    contexto = {"titulo": "Pedidos del taller", "pedidos": lista}
-
-    return render(request, "pedidos/inicio.html", contexto)
+class PedidoListView(ListView):
+    model = Pedido
+    ordering = ["-fecha"]
+    template_name = "pedidos/inicio.html"
+    context_object_name = "pedidos"
+    extra_context = {"titulo": "Pedidos del taller"}
 
 
 def nuevo_pedido(request):

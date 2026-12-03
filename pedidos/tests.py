@@ -1,7 +1,9 @@
 from datetime import timedelta
 
 import pytest
+from django.urls import resolve
 from django.utils import timezone
+from django.views.generic import ListView
 from pytest_django.asserts import assertContains, assertNotContains
 
 from .forms import PedidoForm
@@ -225,3 +227,16 @@ def test_admin_busca_pedidos_por_material(admin_client, marta, pla_blanco):
     response = admin_client.get("/admin/pedidos/pedido/?q=PETG")
     assertContains(response, "Marta")
     assertNotContains(response, "Kevin")
+
+
+# --- Clase 6: la lista es una ListView ------------------------------------------
+
+
+def test_lista_tiene_su_titulo(client):
+    assertContains(client.get("/pedidos/"), "Pedidos del taller")
+
+
+def test_lista_es_una_listview():
+    vista = getattr(resolve("/pedidos/").func, "view_class", None)
+    mensaje = "La lista de pedidos todavía es una vista de función"
+    assert vista is not None and issubclass(vista, ListView), mensaje
