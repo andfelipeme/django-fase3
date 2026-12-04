@@ -3,7 +3,7 @@ from datetime import timedelta
 import pytest
 from django.urls import resolve
 from django.utils import timezone
-from django.views.generic import CreateView, ListView, UpdateView
+from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 from pytest_django.asserts import assertContains, assertNotContains
 
 from .forms import PedidoForm
@@ -118,7 +118,6 @@ def test_crear_pedido(client, petg_gris):
     assert Pedido.objects.filter(cliente="Laura Gomez", pieza="soporte.stl").exists()
 
 
-@pytest.mark.skip(reason="Pendiente para la Clase 8: mensajes en vistas de clase")
 def test_mensaje_al_crear(client, petg_gris):
     datos = {
         "cliente": "laura gomez",
@@ -151,7 +150,6 @@ def test_editar_abre_con_los_datos(client, marta):
     assertContains(response, 'value="6"')
 
 
-@pytest.mark.skip(reason="Pendiente para la Clase 8: el título con el pedido")
 def test_editar_muestra_el_pedido_en_el_titulo(client, marta):
     response = client.get(f"/pedidos/{marta.pk}/editar/")
     assertContains(response, "Editar pedido: Marta - 0005.stl")
@@ -174,7 +172,6 @@ def test_editar_guarda_la_cantidad_sin_cambiar_la_fecha(client, marta, petg_gris
     assert Pedido.objects.count() == 1
 
 
-@pytest.mark.skip(reason="Pendiente para la Clase 8: mensajes en vistas de clase")
 def test_mensaje_al_editar(client, marta, petg_gris):
     datos = {
         "cliente": "Marta",
@@ -263,3 +260,17 @@ def test_editar_es_una_updateview():
     vista = getattr(resolve("/pedidos/1/editar/").func, "view_class", None)
     mensaje = "Editar pedido todavía es una vista de función"
     assert vista is not None and issubclass(vista, UpdateView), mensaje
+
+
+# --- Clase 8: borrar es una vista de clase ----------------------------------------
+
+
+def test_borrar_es_una_deleteview():
+    vista = getattr(resolve("/pedidos/1/borrar/").func, "view_class", None)
+    mensaje = "Borrar pedido todavía es una vista de función"
+    assert vista is not None and issubclass(vista, DeleteView), mensaje
+
+
+def test_titulo_de_nuevo_pedido_sin_dos_puntos(client):
+    response = client.get("/pedidos/nuevo/")
+    assertNotContains(response, "Nuevo pedido:")

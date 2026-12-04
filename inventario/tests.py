@@ -2,7 +2,7 @@ import pytest
 from django.db import IntegrityError
 from django.db.models import ProtectedError
 from django.urls import resolve
-from django.views.generic import CreateView, ListView, UpdateView
+from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 from pytest_django.asserts import assertContains, assertNotContains
 
 from .forms import MaterialForm
@@ -98,7 +98,6 @@ def test_crear_material(client):
     assert Material.objects.filter(nombre="NYLON", color="Natural").exists()
 
 
-@pytest.mark.skip(reason="Pendiente para la Clase 8: mensajes en vistas de clase")
 def test_mensaje_al_crear(client):
     datos = {"nombre": "nylon", "color": "natural", "cantidad": 300}
     response = client.post("/inventario/materiales/nuevo/", datos, follow=True)
@@ -146,7 +145,6 @@ def test_editar_material(client, pla_blanco):
     assert Material.objects.count() == 1
 
 
-@pytest.mark.skip(reason="Pendiente para la Clase 8: mensajes en vistas de clase")
 def test_mensaje_al_editar(client, pla_blanco):
     datos = {"nombre": "PLA", "color": "Blanco", "cantidad": 800}
     response = client.post(
@@ -234,3 +232,14 @@ def test_editar_es_una_updateview():
     )
     mensaje = "Editar material todavía es una vista de función"
     assert vista is not None and issubclass(vista, UpdateView), mensaje
+
+
+# --- Clase 8: borrar es una vista de clase ----------------------------------------
+
+
+def test_borrar_es_una_deleteview():
+    vista = getattr(
+        resolve("/inventario/materiales/1/borrar/").func, "view_class", None
+    )
+    mensaje = "Borrar material todavía es una vista de función"
+    assert vista is not None and issubclass(vista, DeleteView), mensaje

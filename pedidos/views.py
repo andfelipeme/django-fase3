@@ -1,7 +1,7 @@
 from django.contrib import messages
-from django.shortcuts import get_object_or_404, redirect, render
+from django.contrib.messages.views import SuccessMessageMixin
 from django.urls import reverse_lazy
-from django.views.generic import CreateView, ListView, UpdateView
+from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
 from .forms import PedidoForm
 from .models import Pedido
@@ -15,26 +15,29 @@ class PedidoListView(ListView):
     extra_context = {"titulo": "Pedidos del taller"}
 
 
-class PedidoCreateView(CreateView):
+class PedidoCreateView(SuccessMessageMixin, CreateView):
     model = Pedido
     form_class = PedidoForm
     success_url = reverse_lazy("pedidos:inicio")
     extra_context = {"titulo": "Nuevo pedido"}
+    success_message = "Pedido %(cliente)s - %(pieza)s creado."
 
 
-class PedidoUpdateView(UpdateView):
+class PedidoUpdateView(SuccessMessageMixin, UpdateView):
     model = Pedido
     form_class = PedidoForm
     success_url = reverse_lazy("pedidos:inicio")
     extra_context = {"titulo": "Editar pedido"}
+    success_message = "Pedido %(cliente)s - %(pieza)s actualizado."
 
 
-def borrar_pedido(request, pk):
-    pedido = get_object_or_404(Pedido, pk=pk)
-    if request.method == "POST":
-        pedido.delete()
-        messages.success(request, f"Pedido {pedido} borrado.")
-        return redirect("pedidos:inicio")
-    contexto = {"titulo": "Borrar pedido", "pedido": pedido}
+class PedidoDeleteView(DeleteView):
+    model = Pedido
+    template_name = "pedidos/pedido_confirmar_borrar.html"
+    success_url = reverse_lazy("pedidos:inicio")
+    extra_context = {"titulo": "Borrar pedido"}
 
-    return render(request, "pedidos/pedido_confirmar_borrar.html", contexto)
+    def form_valid(self, form):
+        respuesta = super().form_valid(form)
+        messages.success(self.request, f"Pedido {self.object} borrado.")
+        return respuesta

@@ -1,7 +1,8 @@
 from django.contrib import messages
-from django.shortcuts import get_object_or_404, redirect, render
+from django.contrib.messages.views import SuccessMessageMixin
+from django.shortcuts import render
 from django.urls import reverse_lazy
-from django.views.generic import CreateView, ListView, UpdateView
+from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
 from .forms import MaterialForm
 from .models import Material
@@ -21,28 +22,31 @@ class MaterialListView(ListView):
     extra_context = {"titulo": "Materiales del taller"}
 
 
-class MaterialCreateView(CreateView):
+class MaterialCreateView(SuccessMessageMixin, CreateView):
     model = Material
     form_class = MaterialForm
     success_url = reverse_lazy("inventario:materiales")
     extra_context = {"titulo": "Nuevo material"}
+    success_message = "Material %(nombre)s %(color)s creado."
 
 
-class MaterialUpdateView(UpdateView):
+class MaterialUpdateView(SuccessMessageMixin, UpdateView):
     model = Material
     form_class = MaterialForm
     success_url = reverse_lazy("inventario:materiales")
     extra_context = {"titulo": "Editar material"}
+    success_message = "Material %(nombre)s %(color)s actualizado."
 
 
-def borrar_material(request, pk):
-    material = get_object_or_404(Material, pk=pk)
-    en_uso = material.pedido_set.exists()
-    if request.method == "POST" and not en_uso:
-        material.delete()
-        messages.success(request, f"Material {material} borrado.")
-        return redirect("inventario:materiales")
+class MaterialDeleteView(DeleteView):
+    model = Material
+    template_name = "inventario/material_confirmar_borrar.html"
+    success_url = reverse_lazy("inventario:materiales")
+    extra_context = {"titulo": "Borrar material"}
 
-    contexto = {"titulo": "Borrar material", "material": material, "en_uso": en_uso}
-
-    return render(request, "inventario/material_confirmar_borrar.html", contexto)
+    def form_valid(self, form):
+        if self.object.cantidad_pedidos():
+            return self.form_invalid(form)
+        respuesta = super().form_valid(form)
+        messages.success(self.request, f"Material {self.object} borrado.")
+        return respuesta

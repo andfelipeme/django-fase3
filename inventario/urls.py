@@ -14,5 +14,9 @@ urlpatterns = [
         views.MaterialUpdateView.as_view(),
         name="editar_material",
     ),
-    path("materiales/<int:pk>/borrar/", views.borrar_material, name="borrar_material"),
+    path(
+        "materiales/<int:pk>/borrar/",
+        views.MaterialDeleteView.as_view(),
+        name="borrar_material",
+    ),
 ]

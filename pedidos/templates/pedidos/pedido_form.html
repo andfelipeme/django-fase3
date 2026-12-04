@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 
-{% block titulo %}{{ titulo }}{% endblock titulo %}
+{% block titulo %}{{ titulo }}{% if pedido %}: {{ pedido }}{% endif %}{% endblock titulo %}
 
 {% block contenido %}
-    <h1>{{ titulo }}</h1>
+    <h1>{{ titulo }}{% if pedido %}: {{ pedido }}{% endif %}</h1>
     <form method="post">
         {% csrf_token %}
         {{ form }}
